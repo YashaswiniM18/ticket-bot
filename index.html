@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Helpdesk Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .chat-container {
+      width: 400px;
+      height: 600px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      background: #4A90E2;
+      color: #fff;
+      padding: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .chat-box {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .message {
+      max-width: 75%;
+      padding: 10px 15px;
+      border-radius: 15px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    .user {
+      align-self: flex-end;
+      background: #DCF8C6;
+    }
+    .bot {
+      align-self: flex-start;
+      background: #E6E6E6;
+    }
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+    .chat-input textarea {
+      flex: 1;
+      border: none;
+      padding: 12px;
+      font-size: 14px;
+      resize: none;
+      outline: none;
+    }
+    .chat-input button {
+      background: #4A90E2;
+      color: white;
+      border: none;
+      padding: 0 20px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .chat-input button:hover {
+      background: #357ABD;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">AI Helpdesk Assistant</div>
+    <div id="chatBox" class="chat-box"></div>
+    <div class="chat-input">
+      <textarea id="ticket" placeholder="Type your message..."></textarea>
+      <button onclick="sendTicket()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    // Add a message to the chat
+    function addMessage(text, sender) {
+      const chatBox = document.getElementById("chatBox");
+      const message = document.createElement("div");
+      message.classList.add("message", sender);
+      message.innerText = text;
+      chatBox.appendChild(message);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Handle user messages
+    async function sendTicket() {
+      const ticket = document.getElementById("ticket").value.trim();
+      if (!ticket) return;
+
+      addMessage(ticket, "user");
+      document.getElementById("ticket").value = "";
+
+      const lowerTicket = ticket.toLowerCase();
+      let response = "";
+
+      // Basic greetings
+      if (["hey", "hi", "hello"].some(greet => lowerTicket.includes(greet))) {
+        response = "Hey! How can I help you?";
+        addMessage(response, "bot");
+        return;
+      } 
+      // Thanks
+      else if (["thank you", "thanks", "thx"].some(thx => lowerTicket.includes(thx))) {
+        response = "You’re welcome!";
+        addMessage(response, "bot");
+        return;
+      } 
+      // Rude/abusive inputs → fallback
+      else if (["go to hell", "shut up", "idiot", "stupid", "mad", "how are you?", "what", "sorry", "get lost", "lol", "please"].some(rude => lowerTicket.includes(rude))) {
+        response = "Sorry, I can’t understand this. Can you please rephrase?";
+        addMessage(response, "bot");
+        return;
+      }
+
+      // Otherwise, send to Flask API for ticket handling
+      try {
+        const res = await fetch("http://127.0.0.1:5000/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ticket })
+        });
+
+        const data = await res.json();
+        addMessage(data.response, "bot");
+      } catch (error) {
+        addMessage("Sorry, I can’t understand this. Can you please rephrase?", "bot");
+      }
+    }
+
+    // Allow pressing Enter to send the message
+    document.getElementById("ticket").addEventListener("keydown", function(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendTicket();
+      }
+    });
+
+    // Default greeting on page load
+    document.addEventListener("DOMContentLoaded", function() {
+      addMessage("Hello! 👋 I’m your AI Helpdesk Assistant. How can I help you today?", "bot");
+    });
+  </script>
+</body>
+</html>
