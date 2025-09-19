@@ -57,3 +57,7 @@ python app.py
 5. **Open the app in your browser**
 
 http://127.0.0.1:5000
+
+
+<img width="627" height="935" alt="image" src="https://github.com/user-attachments/assets/a218bba4-bda2-4eb4-8989-fa2a8fc9d226" />
+
